@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Tarif GoShare</title>
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #111827;
+  --primary: #38bdf8;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #020617, #0f172a);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.container {
+  background: var(--card);
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+h1 {
+  text-align: center;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+select, input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #020617;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+select:focus, input:focus {
+  outline: 2px solid var(--primary);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background: var(--primary);
+  color: #020617;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.result {
+  margin-top: 20px;
+  background: #020617;
+  padding: 16px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.price {
+  font-size: 26px;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.breakdown {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Kalkulator GoShare</h1>
+  <div class="subtitle">Hitung estimasi tarif sewa</div>
+
+  <label>Tipe Kendaraan</label>
+  <select id="type">
+    <option value="mini">Gogoro VIVA (NT$20 / 6 menit)</option>
+    <option value="motor">Gogoro 2 (NT$30 / 6 menit)</option>
+  </select>
+
+  <label>Total Durasi (menit)</label>
+  <input type="number" id="totalMinutes" placeholder="Contoh: 25" min="1">
+
+  <label>Pause (menit) <span style="color:#64748b;">(opsional)</span></label>
+  <input type="number" id="pauseMinutes" placeholder="Contoh: 5" min="0">
+
+  <button onclick="calculate()">Hitung Tarif</button>
+
+  <div class="result" id="result" style="display:none;">
+    <div>Total Biaya</div>
+    <div class="price" id="price">NT$0</div>
+
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="note">
+    • 6 menit pertama sesuai tipe kendaraan<br>
+    • Menit selanjutnya NT$3 / menit<br>
+    • Pause NT$1 / menit
+  </div>
+</div>
+
+<script>
+function calculate() {
+  const type = document.getElementById("type").value;
+  const totalMinutes = parseInt(document.getElementById("totalMinutes").value);
+  let pauseMinutes = parseInt(document.getElementById("pauseMinutes").value);
+
+  if (!totalMinutes || totalMinutes <= 0) {
+    alert("Masukkan total durasi yang valid");
+    return;
+  }
+
+  if (!pauseMinutes || pauseMinutes < 0) {
+    pauseMinutes = 0;
+  }
+
+  let basePrice = type === "mini" ? 20 : 30;
+
+  // waktu jalan = total - pause
+  let rideMinutes = totalMinutes - pauseMinutes;
+  if (rideMinutes < 0) rideMinutes = 0;
+
+  let rideCost = basePrice;
+  if (rideMinutes > 6) {
+    rideCost += (rideMinutes - 6) * 3;
+  }
+
+  let pauseCost = pauseMinutes * 1;
+  let totalCost = rideCost + pauseCost;
+
+  document.getElementById("price").innerText = "NT$" + totalCost;
+  document.getElementById("breakdown").innerHTML =
+    `Jalan: ${rideMinutes} menit → NT$${rideCost}<br>` +
+    `Pause: ${pauseMinutes} menit → NT$${pauseCost}`;
+
+  document.getElementById("result").style.display = "block";
+}
+</script>
+
+</body>
+</html>
